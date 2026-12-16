@@ -1,80 +1,85 @@
 # بک‌اند سایت پرتفولیو مرتضی کرانی — FastAPI + Python
 
 بک‌اند کامل سایت پرتفولیو با **FastAPI** و **Python**، هماهنگ با فرانت‌اند موجود.
+
 همه‌چیز با یک دستور بالا می‌آید: API، فرم تماس با ذخیره در دیتابیس، پنل مدیریت پیام‌ها و خودِ سایت.
 
 ## امکانات
 
-- 📨 **فرم تماس واقعی** — پیام‌ها به‌جای باز شدن برنامه ایمیل، در دیتابیس (SQLite) ذخیره می‌شوند
-- 🛡️ **Rate Limiting** — حداکثر ۵ پیام به ازای هر IP در ۱۰ دقیقه (قابل تنظیم)
-- ✅ **اعتبارسنجی ورودی** — نام، ایمیل و متن پیام با Pydantic بررسی می‌شوند (خطای 422)
-- 🔐 **پنل مدیریت API** — مشاهده/خوانده‌شده/حذف پیام‌ها با هدر `X-Admin-Key`
-- 🌐 **محتوای دوزبانه** — سرویس‌ها و پروژه‌ها (فارسی/انگلیسی) از دیتابیس ارائه می‌شوند
-- ⚙️ **تنظیمات سایت پویا** — ایمیل تماس بدون استقرار مجدد، از طریق API قابل تغییر است
-- 📧 **اطلاع‌رسانی ایمیلی (اختیاری)** — با تنظیم SMTP، برای هر پیام جدید ایمیل دریافت می‌کنید
-- 📄 **مستندات خودکار** — Swagger UI در مسیر `/docs`
-- 🌍 **CORS** آماده برای وقتی فرانت‌اند و بک‌اند روی دامنه‌های جدا هستند
-- 🔁 **Fallback هوشمند** — اگر بک‌اند در دسترس نباشد، فرم به‌صورت خودکار به حالت mailto برمی‌گردد
+- 📨 **فرم تماس واقعی** — پیام‌ها در دیتابیس SQLite ذخیره می‌شوند.
+- 🛡️ **Rate Limiting** — حداکثر ۵ پیام به ازای هر IP در ۱۰ دقیقه (قابل تنظیم).
+- ✅ **اعتبارسنجی ورودی** — نام، ایمیل و متن پیام با Pydantic بررسی می‌شوند.
+- 🔐 **پنل مدیریت API** — مشاهده، علامت‌گذاری و حذف پیام‌ها با هدر `X-Admin-Key`.
+- 🌐 **محتوای دوزبانه** — سرویس‌ها و پروژه‌ها به فارسی و انگلیسی ارائه می‌شوند.
+- ⚙️ **تنظیمات سایت پویا** — ایمیل تماس از طریق API قابل تغییر است.
+- 📧 **اطلاع‌رسانی ایمیلی اختیاری** — با تنظیم SMTP.
+- 📄 **مستندات خودکار** — Swagger UI در مسیر `/docs`.
+- 🌍 **CORS** — پشتیبانی از فرانت‌اند روی دامنه‌های جدا.
+- 🔁 **Fallback هوشمند** — در صورت در دسترس نبودن بک‌اند، فرم به حالت `mailto` برمی‌گردد.
 
 ## اجرای سریع
 
 ```bash
 cd morteza-portfolio-backend
 
-# ۱) نصب وابستگی‌ها (ترجیحاً در virtualenv)
 python -m venv .venv
+
 # ویندوز:
 .venv\Scripts\activate
-# لینوکس/مک:
+
+# لینوکس و مک:
 source .venv/bin/activate
 
 pip install -r requirements.txt
 
-# ۲) ساخت فایل تنظیمات و تعیین کلید ادمین
+# ساخت فایل تنظیمات
 cp .env.example .env
-# سپس فایل .env را باز کنید و ADMIN_KEY را عوض کنید:
-#   python -c "import secrets; print(secrets.token_hex(24))"
 
-# ۳) اجرای سرور (بک‌اند + خود سایت با هم)
+# مقدار ADMIN_KEY را در فایل .env به یک رشته تصادفی بلند تغییر دهید.
+
 python run.py
 ```
 
-سپس باز کنید:
+سپس آدرس‌های زیر را باز کنید:
 
 | نشانی | توضیح |
 |---|---|
-| `http://127.0.0.1:8000` | سایت (همان فرانت‌اند، سرو شده توسط FastAPI) |
+| `http://127.0.0.1:8000` | سایت |
 | `http://127.0.0.1:8000/docs` | مستندات Swagger |
 | `http://127.0.0.1:8000/api/health` | بررسی سلامت سرویس |
 
-برای دسترسی از شبکه/سرور: `python run.py --host 0.0.0.0 --port 8080`
+برای دسترسی از شبکه یا سرور:
+
+```bash
+python run.py --host 0.0.0.0 --port 8080
+```
 
 ## ساختار پروژه
 
-```
+```text
 morteza-portfolio-backend/
-├── run.py                # نقطه ورود — اجرای uvicorn
-├── requirements.txt      # وابستگی‌ها
-├── .env.example          # نمونه تنظیمات (کپی کنید به .env)
+├── run.py
+├── requirements.txt
+├── .env.example
 ├── app/
-│   ├── main.py           # ساخت اپ، CORS، راترها، سرو کردن فرانت‌اند
-│   ├── config.py         # تنظیمات از فایل .env
-│   ├── database.py       # اتصال async به SQLite
-│   ├── models.py         # مدل‌ها: پیام تماس، سرویس، پروژه، تنظیمات
-│   ├── schemas.py        # اسکیمای Pydantic (اعتبارسنجی)
-│   ├── security.py       # کلید ادمین، Rate Limiter، استخراج IP
-│   ├── notifications.py  # اطلاع‌رسانی ایمیلی اختیاری (SMTP)
-│   ├── seed.py           # داده‌های اولیه سرویس‌ها/پروژه‌ها
+│   ├── main.py
+│   ├── config.py
+│   ├── database.py
+│   ├── models.py
+│   ├── schemas.py
+│   ├── security.py
+│   ├── notifications.py
+│   ├── seed.py
 │   └── routers/
-│       ├── health.py     # GET /api/health
-│       ├── contact.py    # POST /api/contact
-│       ├── content.py    # GET /api/services, /api/projects, /api/site-config
-│       └── admin.py      # مدیریت پیام‌ها و تنظیمات (با کلید)
-└── frontend/             # فرانت‌اند موجود + اتصال به API
+│       ├── health.py
+│       ├── contact.py
+│       ├── content.py
+│       └── admin.py
+└── frontend/
     ├── index.html
-    ├── styles.css        # + استایل وضعیت موفق/خطای فرم
-    ├── config.js         # + تنظیم apiBase
-    └── script.js         # + ارسال با fetch و fallback به mailto
+    ├── styles.css
+    ├── config.js
+    └── script.js
 ```
 
 ## Endpoint ها
@@ -84,113 +89,109 @@ morteza-portfolio-backend/
 | متد | مسیر | توضیح |
 |---|---|---|
 | `GET` | `/api/health` | وضعیت سرویس و دیتابیس |
-| `POST` | `/api/contact` | ارسال فرم تماس `{name, email, service, message, lang}` |
-| `GET` | `/api/services` | فهرست خدمات (دوزبانه) |
-| `GET` | `/api/projects` | فهرست نمونه‌کارها (دوزبانه) |
-| `GET` | `/api/site-config` | ایمیل/واتساپ عمومی سایت |
+| `POST` | `/api/contact` | ارسال فرم تماس |
+| `GET` | `/api/services` | فهرست خدمات |
+| `GET` | `/api/projects` | فهرست پروژه‌ها |
+| `GET` | `/api/site-config` | تنظیمات عمومی سایت |
 
-### ادمین (هدر `X-Admin-Key` الزامی است)
+### ادمین
+
+تمام درخواست‌های این بخش به هدر `X-Admin-Key` نیاز دارند.
 
 | متد | مسیر | توضیح |
 |---|---|---|
-| `GET` | `/api/admin/messages` | فهرست پیام‌ها (پارامترهای `unread`, `limit`, `offset`) |
-| `GET` | `/api/admin/messages/{id}` | یک پیام |
-| `PATCH` | `/api/admin/messages/{id}` | خوانده‌شده/نخوانده `{is_read}` |
+| `GET` | `/api/admin/messages` | فهرست پیام‌ها |
+| `GET` | `/api/admin/messages/{id}` | مشاهده یک پیام |
+| `PATCH` | `/api/admin/messages/{id}` | تغییر وضعیت خوانده‌شدن |
 | `DELETE` | `/api/admin/messages/{id}` | حذف پیام |
-| `GET` | `/api/admin/stats` | آمار: کل، خوانده‌نشده، ۷ روز اخیر |
-| `PUT` | `/api/admin/site-config` | تغییر ایمیل/واتساپ `{email, whatsapp}` |
+| `GET` | `/api/admin/stats` | آمار پیام‌ها |
+| `PUT` | `/api/admin/site-config` | تغییر تنظیمات سایت |
 
-### نمونه curl
+## نمونه درخواست‌ها
+
+ارسال پیام:
 
 ```bash
-# ارسال پیام از فرم
 curl -X POST http://127.0.0.1:8000/api/contact \
   -H "Content-Type: application/json" \
-  -d '{"name":"سارا","email":"sara@example.ir","service":"Backend / API","message":"سلام، برای پروژه‌ای نیاز به API داریم.","lang":"fa"}'
-
-# مشاهده پیام‌ها (به‌جای YOUR-KEY همان ADMIN_KEY فایل .env را بگذارید)
-curl http://127.0.0.1:8000/api/admin/messages -H "X-Admin-Key: YOUR-KEY"
-
-# علامت‌گذاری به‌عنوان خوانده‌شده
-curl -X PATCH http://127.0.0.1:8000/api/admin/messages/1 \
-  -H "X-Admin-Key: YOUR-KEY" -H "Content-Type: application/json" \
-  -d '{"is_read":true}'
-
-# تغییر ایمیل عمومی سایت
-curl -X PUT http://127.0.0.1:8000/api/admin/site-config \
-  -H "X-Admin-Key: YOUR-KEY" -H "Content-Type: application/json" \
-  -d '{"email":"morteza@yourdomain.dev"}'
+  -d '{"name":"Sara","email":"sara@example.com","service":"Backend / API","message":"Hello","lang":"en"}'
 ```
 
-## تنظیمات (.env)
+مشاهده پیام‌ها:
+
+```bash
+curl http://127.0.0.1:8000/api/admin/messages \
+  -H "X-Admin-Key: YOUR-KEY"
+```
+
+علامت‌گذاری پیام به‌عنوان خوانده‌شده:
+
+```bash
+curl -X PATCH http://127.0.0.1:8000/api/admin/messages/1 \
+  -H "X-Admin-Key: YOUR-KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"is_read":true}'
+```
+
+## تنظیمات محیطی (.env)
 
 | متغیر | پیش‌فرض | توضیح |
 |---|---|---|
-| `ADMIN_KEY` | — | **حتماً عوضش کنید**؛ کلید دسترسی به endpointهای ادمین |
-| `DATABASE_URL` | SQLite محلی | در صورت نیاز به PostgreSQL قابل تغییر است |
-| `CORS_ORIGINS` | `*` | دامنه‌های مجاز فرانت‌اند، با کاما جدا کنید |
-| `RATE_LIMIT_REQUESTS` | `5` | حداکثر پیام به ازای هر IP |
-| `RATE_LIMIT_WINDOW_SECONDS` | `600` | بازه محدودیت (ثانیه) |
-| `SITE_EMAIL` | `hello@example.com` | ایمیل اولیه سایت (بعداً با API هم قابل تغییر) |
-| `TRUST_PROXY_HEADERS` | `0` | پشت nginx/کلودفلر `1` بگذارید تا IP واقعی کاربر استفاده شود |
-| `SMTP_*` و `NOTIFY_*` | خالی | برای اطلاع‌رسانی ایمیلی هر پیام جدید |
+| `ADMIN_KEY` | — | کلید محرمانه دسترسی به API مدیریت |
+| `DATABASE_URL` | SQLite محلی | آدرس فایل پایگاه داده SQLite |
+| `CORS_ORIGINS` | `*` | دامنه‌های مجاز فرانت‌اند |
+| `RATE_LIMIT_REQUESTS` | `5` | حداکثر تعداد پیام |
+| `RATE_LIMIT_WINDOW_SECONDS` | `600` | بازه محدودیت بر حسب ثانیه |
+| `SITE_EMAIL` | `hello@example.com` | ایمیل اولیه سایت |
+| `TRUST_PROXY_HEADERS` | `0` | تنظیم استفاده از هدرهای پروکسی |
+| `SMTP_*` و `NOTIFY_*` | خالی | تنظیمات اطلاع‌رسانی ایمیلی |
 
-## نحوه اتصال فرانت‌اند به بک‌اند
+## اتصال فرانت‌اند به بک‌اند
 
-در `frontend/config.js`:
+در فایل `frontend/config.js`:
 
 ```js
 window.PORTFOLIO_CONFIG = {
   email: "hello@example.com",
   whatsapp: "",
-  apiBase: ""   // پیش‌فرض: همان دامنه (FastAPI خود سایت را سرو می‌کند)
+  apiBase: ""
 };
 ```
 
-- `apiBase: ""` → حالت عادی؛ همه‌چیز از یک سرور سرو می‌شود.
-- `apiBase: "https://api.yourdomain.dev"` → فرانت‌اند روی دامنه/هاست جدا (مثلاً GitHub Pages) و بک‌اند جای دیگر.
-- `apiBase: null` → API غیرفعال؛ فرم همیشه با `mailto` کار می‌کند (مثل نسخه قبل).
+- `apiBase: ""` یعنی API و سایت از یک سرور ارائه می‌شوند.
+- `apiBase: "https://api.example.com"` برای زمانی است که فرانت‌اند و بک‌اند جدا باشند.
+- `apiBase: null` ارتباط API را غیرفعال می‌کند و فرم از `mailto` استفاده خواهد کرد.
 
-رفتار فرم تماس در `script.js`:
+## استقرار روی سرور
 
-1. هنگام بارگذاری صفحه، `/api/site-config` فراخوانی می‌شود؛ اگر در دسترس بود فرم به حالت «ارسال از طریق سرور» می‌رود و ایمیل نمایشی از همان‌جا به‌روز می‌شود.
-2. هنگام ارسال، پیام با `POST /api/contact` به سرور می‌رود؛ پیام موفقیت/خطا (به زبان جاری سایت) زیر دکمه نمایش داده می‌شود.
-3. اگر بک‌اند در دسترس نباشد، بدون خطا به حالت `mailto` برمی‌گردد.
-
-## استقرار روی سرور (اختیاری)
+نصب وابستگی‌ها:
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env   # ADMIN_KEY را عوض کنید
+```
+
+اجرای برنامه:
+
+```bash
 python run.py --host 0.0.0.0 --port 8000
 ```
 
-- **nginx:** پروکسی `location / { proxy_pass http://127.0.0.1:8000; }` و در `.env` مقدار `TRUST_PROXY_HEADERS=1`
-- **systemd:** `ExecStart=/opt/morteza-portfolio-backend/.venv/bin/python run.py --host 127.0.0.1 --port 8000`
-- **دیتابیس:** فایل `portfolio.db` در همان پوشه ساخته می‌شود؛ برای بکاپ منظم همان فایل را کپی کنید.
-- در حالت production بهتر است `--reload` را استفاده نکنید.
+در محیط عملیاتی:
 
-> ⚠️ قبل از انتشار: مقدار `ADMIN_KEY` را حتماً به یک رشته تصادفی بلند تغییر دهید و `.env` را در مخزن قرار ندهید (در `.gitignore` هست).
+- مقدار `ADMIN_KEY` را به یک رشته تصادفی و طولانی تغییر دهید.
+- فایل `.env` را در GitHub قرار ندهید.
+- از اجرای برنامه با `--reload` در محیط عملیاتی خودداری کنید.
+- فایل `portfolio.db` را به‌صورت منظم پشتیبان‌گیری کنید.
+- برای نگهداری دائمی اطلاعات در محیط‌های کانتینری، فضای ذخیره‌سازی پایدار برای فایل دیتابیس در نظر بگیرید.
 
 ## تست‌های انجام‌شده
 
-- ✅ ارسال فرم (انگلیسی و فارسی، از مرورگر واقعی) و ذخیره در دیتابیس
-- ✅ اعتبارسنجی ورودی نامعتبر (422) و Rate Limit (429 بعد از ۵ پیام)
-- ✅ جریان کامل ادمین: لیست، مشاهده، خوانده‌شده، حذف، آمار، تغییر تنظیمات
-- ✅ CORS برای فرانت‌اند روی دامنه جدا
-- ✅ بازگشت خودکار به mailto وقتی بک‌اند خاموش است
+- ارسال فرم تماس به زبان فارسی و انگلیسی
+- ذخیره پیام‌ها در دیتابیس
+- اعتبارسنجی ورودی‌های نامعتبر
+- محدودسازی تعداد درخواست‌ها
+- مشاهده، خواندن و حذف پیام‌ها
+- مدیریت تنظیمات سایت
+- بررسی CORS
+- بازگشت خودکار به حالت `mailto` در صورت خاموش بودن بک‌اند
 
-
-## استقرار روی EthioDeploy
-
-- مخزن پروژه را در GitHub قرار دهید و در EthioDeploy همان مخزن را انتخاب کنید.
-- در Settings → Build مقدار Start Command را این قرار دهید:
-
-```bash
-uvicorn app.main:app --host 0.0.0.0 --port $PORT
-```
-
-- Health Check Path را روی `/api/health` قرار دهید.
-- افزونه PostgreSQL رایگان را اضافه کنید تا `DATABASE_URL` خودکار تنظیم شود.
-- در Environment Variables یک مقدار تصادفی بلند برای `ADMIN_KEY` ثبت کنید و `FORWARDED_ALLOW_IPS=*` را نیز اضافه کنید.
-- فایل‌های دیسک برنامه در هر deploy پاک می‌شوند؛ اطلاعات فرم تماس باید در PostgreSQL نگهداری شود.
