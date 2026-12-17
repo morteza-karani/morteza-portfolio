@@ -4,6 +4,7 @@
    Main JavaScript
    ========================================= */
 
+
 /* ---------- Contact configuration ---------- */
 
 const CONTACT_EMAIL = "morteza.karani66@gmail.com";
@@ -12,14 +13,14 @@ const cfg = window.PORTFOLIO_CONFIG || {};
 
 const isValidEmail = (value) =>
   typeof value === "string" &&
-  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
 /*
-  Priority:
+  Email priority:
   1. config.js email
   2. CONTACT_EMAIL fallback
 
-  Backend email is NOT allowed to overwrite this value.
+  Backend email is never allowed to overwrite this value.
 */
 
 let email = isValidEmail(cfg.email)
@@ -33,7 +34,11 @@ const apiBase = Object.prototype.hasOwnProperty.call(cfg, "apiBase")
 let backendOnline = false;
 let currentLang = "en";
 
-const $ = (selector) => document.querySelector(selector);
+const $ = (selector, root = document) =>
+  root.querySelector(selector);
+
+const $$ = (selector, root = document) =>
+  [...root.querySelectorAll(selector)];
 
 
 /* =========================================
@@ -41,242 +46,322 @@ const $ = (selector) => document.querySelector(selector);
    ========================================= */
 
 const translations = {
+
   en: {
-    nav_services:"Services",
-    nav_work:"Selected work",
-    nav_about:"About",
-    nav_contact:"Contact",
-    nav_cta:"Start a project",
 
-    eyebrow:"INDEPENDENT SOFTWARE DEVELOPER",
+    nav_services: "Services",
+    nav_work: "Selected work",
+    nav_about: "About",
+    nav_contact: "Contact",
+    nav_cta: "Start a project",
 
-    hero_title:'I build digital products<br><em>that move business forward.</em>',
+    eyebrow: "INDEPENDENT SOFTWARE DEVELOPER",
 
-    hero_lead:"From robust back-end systems to polished web experiences, I help teams turn complex ideas into reliable software.",
+    hero_title:
+      'Morteza Karani builds digital products<br><em>that move business forward.</em>',
 
-    hero_button:"Discuss your project",
-    hero_link:"Explore selected work",
+    hero_lead:
+      "From robust back-end systems to polished web experiences, I help teams turn complex ideas into reliable software.",
 
-    trust_label:"WHAT I BRING TO YOUR TEAM",
-    services_kicker:"CAPABILITIES",
+    hero_button: "Discuss your project",
+    hero_link: "Explore selected work",
 
-    services_title:'Technology that solves<br><em>real problems.</em>',
+    trust_label: "WHAT I BRING TO YOUR TEAM",
 
-    services_intro:"I partner with founders, agencies and growing businesses to design, build and improve digital products.",
+    services_kicker: "CAPABILITIES",
 
-    service1_title:"Backend & API development",
-    service1_desc:"Reliable Python and FastAPI services, integrations, authentication and scalable data-driven backends.",
+    services_title:
+      'Technology that solves<br><em>real problems.</em>',
 
-    service2_title:"Web applications",
-    service2_desc:"Responsive, intuitive interfaces and dashboards that make complex workflows feel simple.",
+    services_intro:
+      "I partner with founders, agencies and growing businesses to design, build and improve digital products.",
 
-    service3_title:"AI-powered solutions",
-    service3_desc:"Practical AI features, assistant workflows and integrations designed around real business needs.",
+    service1_title: "Backend & API development",
 
-    service4_title:"Product engineering",
-    service4_desc:"From an early prototype to a production-ready platform, with clear communication and steady delivery.",
+    service1_desc:
+      "Reliable Python and FastAPI services, integrations, authentication and scalable data-driven backends.",
 
-    work_kicker:"SELECTED WORK",
+    service2_title: "Web applications",
 
-    work_title:'A few things<br><em>in the making.</em>',
+    service2_desc:
+      "Responsive, intuitive interfaces and dashboards that make complex workflows feel simple.",
 
-    work_intro:"A selection of product work and engineering initiatives. Detailed case studies can be shared during a project conversation.",
+    service3_title: "AI-powered solutions",
 
-    project1_type:"WEB PLATFORM · MANAGEMENT",
+    service3_desc:
+      "Practical AI features, assistant workflows and integrations designed around real business needs.",
 
-    project1_desc:"A multi-role academy platform concept for managing learning operations, users and administrative workflows.",
+    service4_title: "Product engineering",
 
-    project2_type:"AI PRODUCT · SECURITY",
+    service4_desc:
+      "From an early prototype to a production-ready platform, with clear communication and steady delivery.",
 
-    project2_desc:"A Windows-first security assessment workspace concept connecting project management, authorized lab tooling and AI-assisted analysis.",
+    work_kicker: "SELECTED WORK",
 
-    work_note:"Project descriptions are concise portfolio summaries. Scope, role and live demos are available on request.",
+    work_title:
+      'A few things<br><em>in the making.</em>',
 
-    about_kicker:"A LITTLE ABOUT ME",
+    work_intro:
+      "A selection of product work and engineering initiatives. Detailed case studies can be shared during a project conversation.",
 
-    about_title:'A technical partner,<br><em>not just a pair of hands.</em>',
+    project1_type: "WEB PLATFORM · MANAGEMENT",
 
-    about_p1:"I’m Morteza, an independent software developer focused on building practical web platforms, APIs and AI-enabled tools.",
+    project1_desc:
+      "A multi-role academy platform concept for managing learning operations, users and administrative workflows.",
 
-    about_p2:"I value clear requirements, maintainable code and honest communication. I can collaborate directly with businesses or work behind the scenes with agencies and project managers as a development partner.",
+    project2_type: "AI PRODUCT · SECURITY",
 
-    principle1:"Understand the business goal",
-    principle2:"Build with care and clarity",
-    principle3:"Deliver, learn and improve",
+    project2_desc:
+      "A Windows-first security assessment workspace concept connecting project management, authorized lab tooling and AI-assisted analysis.",
 
-    process_kicker:"HOW I WORK",
+    work_note:
+      "Project descriptions are concise portfolio summaries. Scope, role and live demos are available on request.",
 
-    process_title:'Clear process. <em>Solid delivery.</em>',
+    about_kicker: "A LITTLE ABOUT ME",
 
-    process1_title:"Discover",
-    process1_desc:"Understand the goal, users, scope and constraints.",
+    about_title:
+      'A technical partner,<br><em>not just a pair of hands.</em>',
 
-    process2_title:"Plan",
-    process2_desc:"Agree on milestones, deliverables and communication.",
+    about_p1:
+      "I’m Morteza Karani, an independent software developer focused on building practical web platforms, APIs and AI-enabled tools.",
 
-    process3_title:"Build",
-    process3_desc:"Develop in focused iterations and share progress.",
+    about_p2:
+      "I value clear requirements, maintainable code and honest communication. I can collaborate directly with businesses or work behind the scenes with agencies and project managers as a development partner.",
 
-    process4_title:"Deliver",
-    process4_desc:"Launch, document and support the next steps.",
+    principle1: "Understand the business goal",
+    principle2: "Build with care and clarity",
+    principle3: "Deliver, learn and improve",
 
-    contact_kicker:"LET’S BUILD SOMETHING",
+    process_kicker: "HOW I WORK",
 
-    contact_title:'Have a project<br>in mind? <em>Let’s talk.</em>',
+    process_title:
+      'Clear process. <em>Solid delivery.</em>',
 
-    contact_desc:"Tell me what you’re building, where you need support and what success looks like. I’ll get back to you to discuss the next step.",
+    process1_title: "Discover",
+    process1_desc: "Understand the goal, users, scope and constraints.",
 
-    contact_direct:"Prefer email?",
+    process2_title: "Plan",
+    process2_desc: "Agree on milestones, deliverables and communication.",
 
-    form_name:"Your name",
-    form_email:"Email address",
-    form_service:"What do you need?",
-    form_message:"Project overview",
+    process3_title: "Build",
+    process3_desc: "Develop in focused iterations and share progress.",
 
-    form_submit:"Prepare email",
+    process4_title: "Deliver",
+    process4_desc: "Launch, document and support the next steps.",
 
-    form_hint:"This opens your email app with the project details ready to send.",
+    contact_kicker: "LET’S BUILD SOMETHING",
 
-    placeholder_name:"Jane Smith",
-    placeholder_email:"jane@company.com",
-    placeholder_message:"A little about your project...",
+    contact_title:
+      'Have a project<br>in mind? <em>Let’s talk.</em>',
 
-    footer_note:"Independent software developer · Available for selected projects",
+    contact_desc:
+      "Tell me what you’re building, where you need support and what success looks like. I’ll get back to you to discuss the next step.",
 
-    back_top:"Back to top ↑",
+    contact_direct: "Prefer email?",
 
-    email_subject:"New project inquiry",
+    form_name: "Your name",
+    form_email: "Email address",
+    form_service: "What do you need?",
+    form_message: "Project overview",
 
-    form_submit_api:"Send message",
-    form_hint_api:"Your message is sent directly through the server.",
+    form_submit: "Prepare email",
 
-    form_sending:"Sending your message…",
+    form_hint:
+      "This opens your email app with the project details ready to send.",
 
-    form_success:"Your message has been received. I’ll get back to you soon!",
+    placeholder_name: "Jane Smith",
+    placeholder_email: "jane@company.com",
+    placeholder_message: "A little about your project...",
 
-    form_error:"Sending failed. Opening your email app instead…",
+    option_web: "Web application",
+    option_backend: "Backend / API",
+    option_ai: "AI integration",
+    option_agency: "Agency partnership",
+    option_other: "Other",
 
-    form_rate_limited:"You have sent several messages recently. Please try again a little later."
+    footer_note:
+      "Independent software developer · Available for selected projects",
+
+    back_top: "Back to top ↑",
+
+    email_subject: "New project inquiry",
+
+    form_submit_api: "Send message",
+
+    form_hint_api:
+      "Your message is sent directly through the server.",
+
+    form_sending: "Sending your message…",
+
+    form_success:
+      "Your message has been received. I’ll get back to you soon!",
+
+    form_error:
+      "Sending failed. Opening your email app instead…",
+
+    form_rate_limited:
+      "You have sent several messages recently. Please try again a little later."
+
   },
 
+
   fa: {
-    nav_services:"خدمات",
-    nav_work:"نمونه‌کارها",
-    nav_about:"درباره من",
-    nav_contact:"ارتباط",
-    nav_cta:"شروع همکاری",
 
-    eyebrow:"توسعه‌دهنده مستقل نرم‌افزار",
+    nav_services: "خدمات",
+    nav_work: "نمونه‌کارها",
+    nav_about: "درباره من",
+    nav_contact: "ارتباط",
+    nav_cta: "شروع همکاری",
 
-    hero_title:'محصولات دیجیتال می‌سازم<br><em>برای پیشرفت کسب‌وکارها.</em>',
+    eyebrow: "توسعه‌دهنده مستقل نرم‌افزار",
 
-    hero_lead:"از زیرساخت‌های بک‌اند قدرتمند تا تجربه‌های کاربری حرفه‌ای؛ ایده‌های پیچیده را به نرم‌افزار قابل‌اعتماد تبدیل می‌کنم.",
+    hero_title:
+      'مرتضی کرانی، توسعه‌دهنده محصولات دیجیتال<br><em>برای پیشرفت کسب‌وکارها.</em>',
 
-    hero_button:"درباره پروژه صحبت کنیم",
-    hero_link:"دیدن نمونه‌کارها",
+    hero_lead:
+      "از زیرساخت‌های بک‌اند قدرتمند تا تجربه‌های کاربری حرفه‌ای؛ ایده‌های پیچیده را به نرم‌افزار قابل‌اعتماد تبدیل می‌کنم.",
 
-    trust_label:"مهارت‌هایی که به تیم شما اضافه می‌کنم",
+    hero_button: "درباره پروژه صحبت کنیم",
+    hero_link: "دیدن نمونه‌کارها",
 
-    services_kicker:"توانمندی‌ها",
+    trust_label: "مهارت‌هایی که به تیم شما اضافه می‌کنم",
 
-    services_title:'فناوری برای حل<br><em>مسائل واقعی.</em>',
+    services_kicker: "توانمندی‌ها",
 
-    services_intro:"با بنیان‌گذاران، آژانس‌ها و کسب‌وکارهای در حال رشد برای طراحی، توسعه و بهبود محصولات دیجیتال همکاری می‌کنم.",
+    services_title:
+      'فناوری برای حل<br><em>مسائل واقعی.</em>',
 
-    service1_title:"توسعه بک‌اند و API",
-    service1_desc:"توسعه سرویس‌های Python و FastAPI، اتصال سامانه‌ها، احراز هویت و بک‌اندهای مقیاس‌پذیر.",
+    services_intro:
+      "با بنیان‌گذاران، آژانس‌ها و کسب‌وکارهای در حال رشد برای طراحی، توسعه و بهبود محصولات دیجیتال همکاری می‌کنم.",
 
-    service2_title:"اپلیکیشن‌های تحت وب",
-    service2_desc:"رابط‌های واکنش‌گرا و داشبوردهایی ساده و کاربردی برای فرایندهای پیچیده.",
+    service1_title: "توسعه بک‌اند و API",
 
-    service3_title:"راهکارهای مبتنی بر هوش مصنوعی",
-    service3_desc:"قابلیت‌های کاربردی AI، دستیارهای هوشمند و اتصال سرویس‌ها متناسب با نیاز کسب‌وکار.",
+    service1_desc:
+      "توسعه سرویس‌های Python و FastAPI، اتصال سامانه‌ها، احراز هویت و بک‌اندهای مقیاس‌پذیر.",
 
-    service4_title:"مهندسی محصول",
-    service4_desc:"از نمونه اولیه تا پلتفرم آماده انتشار، با ارتباط شفاف و تحویل مرحله‌ای.",
+    service2_title: "اپلیکیشن‌های تحت وب",
 
-    work_kicker:"نمونه‌کارهای منتخب",
+    service2_desc:
+      "رابط‌های واکنش‌گرا و داشبوردهایی ساده و کاربردی برای فرایندهای پیچیده.",
 
-    work_title:'چند محصول<br><em>در مسیر ساخت.</em>',
+    service3_title: "راهکارهای مبتنی بر هوش مصنوعی",
 
-    work_intro:"نمونه‌ای از محصولات و فعالیت‌های مهندسی نرم‌افزار. جزئیات فنی و دمو در گفت‌وگوی کاری قابل ارائه است.",
+    service3_desc:
+      "قابلیت‌های کاربردی AI، دستیارهای هوشمند و اتصال سرویس‌ها متناسب با نیاز کسب‌وکار.",
 
-    project1_type:"پلتفرم وب · مدیریت",
+    service4_title: "مهندسی محصول",
 
-    project1_desc:"طرح یک سامانه چندنقشی برای مدیریت فرایندهای آموزشی، کاربران و امور اجرایی مجموعه‌های آموزشی.",
+    service4_desc:
+      "از نمونه اولیه تا پلتفرم آماده انتشار، با ارتباط شفاف و تحویل مرحله‌ای.",
 
-    project2_type:"محصول هوش مصنوعی · امنیت",
+    work_kicker: "نمونه‌کارهای منتخب",
 
-    project2_desc:"طرح یک محیط ویندوزی ارزیابی امنیت با مدیریت پروژه، ابزارهای آزمایشگاهی مجاز و تحلیل کمکی هوش مصنوعی.",
+    work_title:
+      'چند محصول<br><em>در مسیر ساخت.</em>',
 
-    work_note:"توضیحات پروژه‌ها خلاصه‌ای از نمونه‌کارها هستند. جزئیات نقش، محدوده و دمو در صورت درخواست ارائه می‌شود.",
+    work_intro:
+      "نمونه‌ای از محصولات و فعالیت‌های مهندسی نرم‌افزار. جزئیات فنی و دمو در گفت‌وگوی کاری قابل ارائه است.",
 
-    about_kicker:"درباره من",
+    project1_type: "پلتفرم وب · مدیریت",
 
-    about_title:'یک همراه فنی؛<br><em>فراتر از کدنویسی.</em>',
+    project1_desc:
+      "طرح یک سامانه چندنقشی برای مدیریت فرایندهای آموزشی، کاربران و امور اجرایی مجموعه‌های آموزشی.",
 
-    about_p1:"من مرتضی هستم؛ توسعه‌دهنده مستقل نرم‌افزار با تمرکز بر ساخت پلتفرم‌های وب، API و ابزارهای مجهز به هوش مصنوعی.",
+    project2_type: "محصول هوش مصنوعی · امنیت",
 
-    about_p2:"شفافیت در نیازمندی‌ها، کد قابل نگهداری و ارتباط صادقانه برایم مهم است. می‌توانم مستقیم با کسب‌وکارها یا در کنار آژانس‌ها و مدیران پروژه به‌عنوان همکار فنی همکاری کنم.",
+    project2_desc:
+      "طرح یک محیط ویندوزی ارزیابی امنیت با مدیریت پروژه، ابزارهای آزمایشگاهی مجاز و تحلیل کمکی هوش مصنوعی.",
 
-    principle1:"درک هدف کسب‌وکار",
-    principle2:"ساخت دقیق و شفاف",
-    principle3:"تحویل، یادگیری و بهبود",
+    work_note:
+      "توضیحات پروژه‌ها خلاصه‌ای از نمونه‌کارها هستند. جزئیات نقش، محدوده و دمو در صورت درخواست ارائه می‌شود.",
 
-    process_kicker:"روش همکاری",
+    about_kicker: "درباره من",
 
-    process_title:'فرایند شفاف؛ <em>تحویل مطمئن.</em>',
+    about_title:
+      'یک همراه فنی؛<br><em>فراتر از کدنویسی.</em>',
 
-    process1_title:"شناخت",
-    process1_desc:"درک هدف، کاربران، محدوده و محدودیت‌ها.",
+    about_p1:
+      "من مرتضی کرانی هستم؛ توسعه‌دهنده مستقل نرم‌افزار با تمرکز بر ساخت پلتفرم‌های وب، API و ابزارهای مجهز به هوش مصنوعی.",
 
-    process2_title:"برنامه‌ریزی",
-    process2_desc:"توافق درباره مراحل، خروجی‌ها و نحوه ارتباط.",
+    about_p2:
+      "شفافیت در نیازمندی‌ها، کد قابل نگهداری و ارتباط صادقانه برایم مهم است. می‌توانم مستقیم با کسب‌وکارها یا در کنار آژانس‌ها و مدیران پروژه به‌عنوان همکار فنی همکاری کنم.",
 
-    process3_title:"توسعه",
-    process3_desc:"پیاده‌سازی مرحله‌ای و ارائه گزارش پیشرفت.",
+    principle1: "درک هدف کسب‌وکار",
+    principle2: "ساخت دقیق و شفاف",
+    principle3: "تحویل، یادگیری و بهبود",
 
-    process4_title:"تحویل",
-    process4_desc:"انتشار، مستندسازی و پشتیبانی از گام بعدی.",
+    process_kicker: "روش همکاری",
 
-    contact_kicker:"بیایید چیزی بسازیم",
+    process_title:
+      'فرایند شفاف؛ <em>تحویل مطمئن.</em>',
 
-    contact_title:'پروژه‌ای در ذهن دارید؟<br><em>گفت‌وگو کنیم.</em>',
+    process1_title: "شناخت",
+    process1_desc: "درک هدف، کاربران، محدوده و محدودیت‌ها.",
 
-    contact_desc:"درباره محصول، نیاز فنی و نتیجه‌ای که انتظار دارید بنویسید. برای بررسی قدم بعدی با شما تماس می‌گیرم.",
+    process2_title: "برنامه‌ریزی",
+    process2_desc: "توافق درباره مراحل، خروجی‌ها و نحوه ارتباط.",
 
-    contact_direct:"ارتباط مستقیم با ایمیل",
+    process3_title: "توسعه",
+    process3_desc: "پیاده‌سازی مرحله‌ای و ارائه گزارش پیشرفت.",
 
-    form_name:"نام شما",
-    form_email:"آدرس ایمیل",
-    form_service:"چه خدمتی نیاز دارید؟",
-    form_message:"توضیح پروژه",
+    process4_title: "تحویل",
+    process4_desc: "انتشار، مستندسازی و پشتیبانی از گام بعدی.",
 
-    form_submit:"آماده‌سازی ایمیل",
+    contact_kicker: "بیایید چیزی بسازیم",
 
-    form_hint:"با زدن این دکمه، برنامه ایمیل شما با متن آماده باز می‌شود.",
+    contact_title:
+      'پروژه‌ای در ذهن دارید؟<br><em>گفت‌وگو کنیم.</em>',
 
-    placeholder_name:"نام و نام خانوادگی",
-    placeholder_email:"you@company.com",
-    placeholder_message:"کمی درباره پروژه‌تان بنویسید...",
+    contact_desc:
+      "درباره محصول، نیاز فنی و نتیجه‌ای که انتظار دارید بنویسید. برای بررسی قدم بعدی با شما تماس می‌گیرم.",
 
-    footer_note:"توسعه‌دهنده مستقل نرم‌افزار · آماده همکاری در پروژه‌های منتخب",
+    contact_direct: "ارتباط مستقیم با ایمیل",
 
-    back_top:"بازگشت به بالا ↑",
+    form_name: "نام شما",
+    form_email: "آدرس ایمیل",
+    form_service: "چه خدمتی نیاز دارید؟",
+    form_message: "توضیح پروژه",
 
-    email_subject:"درخواست همکاری و اجرای پروژه",
+    form_submit: "آماده‌سازی ایمیل",
 
-    form_submit_api:"ارسال پیام",
-    form_hint_api:"پیام شما مستقیم از طریق سرور ارسال می‌شود.",
+    form_hint:
+      "با زدن این دکمه، برنامه ایمیل شما با متن آماده باز می‌شود.",
 
-    form_sending:"در حال ارسال پیام…",
+    placeholder_name: "نام و نام خانوادگی",
+    placeholder_email: "you@company.com",
+    placeholder_message: "کمی درباره پروژه‌تان بنویسید...",
 
-    form_success:"پیام شما با موفقیت ثبت شد. به‌زودی با شما تماس می‌گیرم.",
+    option_web: "اپلیکیشن تحت وب",
+    option_backend: "بک‌اند / API",
+    option_ai: "یکپارچه‌سازی هوش مصنوعی",
+    option_agency: "همکاری با آژانس",
+    option_other: "سایر موارد",
 
-    form_error:"ارسال ناموفق بود. برنامه ایمیل شما با متن آماده باز می‌شود…",
+    footer_note:
+      "توسعه‌دهنده مستقل نرم‌افزار · آماده همکاری در پروژه‌های منتخب",
 
-    form_rate_limited:"تعداد پیام‌های ارسالی شما زیاد است. لطفاً کمی بعد دوباره تلاش کنید."
+    back_top: "بازگشت به بالا ↑",
+
+    email_subject: "درخواست همکاری و اجرای پروژه",
+
+    form_submit_api: "ارسال پیام",
+
+    form_hint_api:
+      "پیام شما مستقیم از طریق سرور ارسال می‌شود.",
+
+    form_sending: "در حال ارسال پیام…",
+
+    form_success:
+      "پیام شما با موفقیت ثبت شد. به‌زودی با شما تماس می‌گیرم.",
+
+    form_error:
+      "ارسال ناموفق بود. برنامه ایمیل شما با متن آماده باز می‌شود…",
+
+    form_rate_limited:
+      "تعداد پیام‌های ارسالی شما زیاد است. لطفاً کمی بعد دوباره تلاش کنید."
+
   }
+
 };
 
 
@@ -285,62 +370,118 @@ const translations = {
    ========================================= */
 
 function setLanguage(lang) {
+
   if (!translations[lang]) return;
 
   currentLang = lang;
 
+  const isPersian = lang === "fa";
+
   document.documentElement.lang = lang;
-  document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
 
-  document.body.dir = lang === "fa" ? "rtl" : "ltr";
+  document.documentElement.dir = isPersian
+    ? "rtl"
+    : "ltr";
 
-  document.querySelectorAll("[data-i18n]").forEach((element) => {
+  document.body.dir = isPersian
+    ? "rtl"
+    : "ltr";
+
+
+  // Regular text translations
+
+  $$("[data-i18n]").forEach((element) => {
+
     const key = element.dataset.i18n;
+
     const value = translations[lang][key];
 
     if (value !== undefined) {
       element.textContent = value;
     }
+
   });
 
-  document.querySelectorAll("[data-i18n-html]").forEach((element) => {
+
+  // HTML translations
+
+  $$("[data-i18n-html]").forEach((element) => {
+
     const key = element.dataset.i18nHtml;
+
     const value = translations[lang][key];
 
     if (value !== undefined) {
       element.innerHTML = value;
     }
+
   });
 
-  document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+
+  // Placeholder translations
+
+  $$("[data-i18n-placeholder]").forEach((element) => {
+
     const key = element.dataset.i18nPlaceholder;
+
     const value = translations[lang][key];
 
     if (value !== undefined) {
       element.placeholder = value;
     }
+
   });
 
-  const langToggle = $("#langToggle");
 
-  if (langToggle) {
-    langToggle.textContent = lang === "en" ? "فا" : "EN";
+  // Language button
+
+  const toggle = $("#langToggle");
+
+  if (toggle) {
+
+    toggle.textContent = isPersian
+      ? "EN"
+      : "فا";
+
+    toggle.setAttribute(
+      "aria-label",
+      isPersian
+        ? "Switch to English"
+        : "تغییر زبان به فارسی"
+    );
+
   }
 
-  document.title = lang === "fa"
-    ? "مرتضی کرانی — توسعه‌دهنده نرم‌افزار"
-    : "Morteza Karani — Software Developer";
+
+  // Keep the bilingual SEO title consistent.
+
+  document.title =
+    "Morteza Karani | مرتضی کرانی — Software Developer";
+
 
   renderEmail();
+
   applyFormMode();
+
 }
+
+
+/* ---------- Language toggle ---------- */
 
 const langToggle = $("#langToggle");
 
 if (langToggle) {
+
   langToggle.addEventListener("click", () => {
-    setLanguage(currentLang === "en" ? "fa" : "en");
+
+    setLanguage(
+      currentLang === "en"
+        ? "fa"
+        : "en"
+    );
+
   });
+
 }
 
 
@@ -349,37 +490,85 @@ if (langToggle) {
    ========================================= */
 
 const menuToggle = $("#menuToggle");
+
 const desktopNav = $(".desktop-nav");
 
 if (menuToggle && desktopNav) {
 
-  menuToggle.setAttribute("aria-expanded", "false");
+  menuToggle.setAttribute(
+    "aria-expanded",
+    "false"
+  );
 
   menuToggle.addEventListener("click", () => {
-    const isOpen = desktopNav.classList.toggle("open");
 
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    const isOpen =
+      desktopNav.classList.toggle("open");
+
+    menuToggle.setAttribute(
+      "aria-expanded",
+      String(isOpen)
+    );
+
+    menuToggle.setAttribute(
+      "aria-label",
+      isOpen
+        ? "Close menu"
+        : "Open menu"
+    );
+
   });
 
-  desktopNav.querySelectorAll("a").forEach((link) => {
+
+  // Close menu after navigation.
+
+  $$("a", desktopNav).forEach((link) => {
+
     link.addEventListener("click", () => {
+
       desktopNav.classList.remove("open");
 
-      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute(
+        "aria-expanded",
+        "false"
+      );
+
+      menuToggle.setAttribute(
+        "aria-label",
+        "Open menu"
+      );
+
     });
+
   });
 
+
+  // Close menu when clicking outside.
+
   document.addEventListener("click", (event) => {
+
     if (
       desktopNav.classList.contains("open") &&
       !desktopNav.contains(event.target) &&
       !menuToggle.contains(event.target)
     ) {
+
       desktopNav.classList.remove("open");
 
-      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute(
+        "aria-expanded",
+        "false"
+      );
+
+      menuToggle.setAttribute(
+        "aria-label",
+        "Open menu"
+      );
+
     }
+
   });
+
 }
 
 
@@ -390,7 +579,10 @@ if (menuToggle && desktopNav) {
 const yearElement = $("#year");
 
 if (yearElement) {
-  yearElement.textContent = new Date().getFullYear();
+
+  yearElement.textContent =
+    new Date().getFullYear();
+
 }
 
 
@@ -399,14 +591,19 @@ if (yearElement) {
    ========================================= */
 
 function renderEmail() {
+
   const emailLink = $("#emailLink");
 
   if (!emailLink) return;
 
   // Always use the configured primary email.
-  emailLink.textContent = email + " ↗";
 
-  emailLink.href = "mailto:" + email;
+  emailLink.textContent =
+    email + " ↗";
+
+  emailLink.href =
+    "mailto:" + email;
+
 }
 
 
@@ -415,7 +612,9 @@ function renderEmail() {
    ========================================= */
 
 function apiURL(path) {
+
   return (apiBase || "") + path;
+
 }
 
 
@@ -424,16 +623,22 @@ function apiURL(path) {
    ========================================= */
 
 function applyFormMode() {
+
   const hint = $("#formHint");
 
-  const submitLabel = document.querySelector(
+  const submitLabel = $(
     ".submit-button [data-i18n='form_submit']"
   );
 
   const t = translations[currentLang];
 
+
   if (hint) {
-    hint.classList.remove("ok", "err");
+
+    hint.classList.remove(
+      "ok",
+      "err"
+    );
 
     hint.textContent = backendOnline
       ? t.form_hint_api
@@ -442,13 +647,18 @@ function applyFormMode() {
     if (backendOnline) {
       hint.classList.add("ok");
     }
+
   }
 
+
   if (submitLabel) {
+
     submitLabel.textContent = backendOnline
       ? t.form_submit_api
       : t.form_submit;
+
   }
+
 }
 
 
@@ -458,61 +668,85 @@ function applyFormMode() {
 
 async function checkBackend() {
 
-  // Keep local configured email.
+  // Restore local configured email.
+
   email = isValidEmail(cfg.email)
     ? cfg.email.trim()
     : CONTACT_EMAIL;
 
   renderEmail();
 
-  // null disables the backend completely.
+
+  // null disables backend completely.
+
   if (apiBase === null) {
+
     backendOnline = false;
+
     applyFormMode();
+
     return;
+
   }
+
 
   try {
 
-    const response = await fetch(apiURL("/api/site-config"), {
-      method: "GET",
-      headers: {
-        "Accept": "application/json"
+    const response = await fetch(
+      apiURL("/api/site-config"),
+      {
+        method: "GET",
+        headers: {
+          "Accept": "application/json"
+        }
       }
-    });
+    );
+
 
     if (!response.ok) {
+
       backendOnline = false;
+
       applyFormMode();
+
       return;
+
     }
 
-    const data = await response.json();
-
-    backendOnline = true;
 
     /*
-      IMPORTANT:
-      Do not assign data.email here.
+      The backend response is used only to check
+      whether the API is available.
 
-      The backend previously returned hello@example.com
-      and overwrote the real configured email.
+      Do not assign data.email here.
 
       The local config.js email always has priority.
     */
 
+    await response.json().catch(() => ({}));
+
+    backendOnline = true;
+
     renderEmail();
+
     applyFormMode();
+
 
   } catch (error) {
 
     backendOnline = false;
 
     renderEmail();
+
     applyFormMode();
 
-    console.warn("Portfolio backend is unavailable:", error);
+    console.warn(
+      "Portfolio backend is unavailable:",
+      error
+    );
+
   }
+
 }
 
 
@@ -521,17 +755,22 @@ async function checkBackend() {
    ========================================= */
 
 function setFormStatus(message, type) {
+
   const hint = $("#formHint");
 
   if (!hint) return;
 
   hint.textContent = message;
 
-  hint.classList.remove("ok", "err");
+  hint.classList.remove(
+    "ok",
+    "err"
+  );
 
   if (type) {
     hint.classList.add(type);
   }
+
 }
 
 
@@ -543,26 +782,41 @@ function fallbackToMailto(formData) {
 
   const t = translations[currentLang];
 
-  const subject = t.email_subject || "Project inquiry";
+  const subject =
+    t.email_subject || "Project inquiry";
+
 
   const body = [
+
     `Name: ${formData.get("name") || ""}`,
+
     `Email: ${formData.get("email") || ""}`,
+
     `Service: ${formData.get("service") || ""}`,
+
     "",
+
     "Project overview:",
+
     formData.get("message") || ""
+
   ].join("\n");
 
+
   // Always use the real configured email.
-  const destination = email || CONTACT_EMAIL;
+
+  const destination =
+    email || CONTACT_EMAIL;
+
 
   const mailtoURL =
     `mailto:${destination}` +
     `?subject=${encodeURIComponent(subject)}` +
     `&body=${encodeURIComponent(body)}`;
 
+
   window.location.href = mailtoURL;
+
 }
 
 
@@ -572,29 +826,45 @@ function fallbackToMailto(formData) {
 
 async function submitToApi(formData) {
 
-  const response = await fetch(apiURL("/api/contact"), {
-    method: "POST",
+  const response = await fetch(
+    apiURL("/api/contact"),
+    {
 
-    headers: {
-      "Content-Type": "application/json",
-      "Accept": "application/json"
-    },
+      method: "POST",
 
-    body: JSON.stringify({
-      name: formData.get("name"),
-      email: formData.get("email"),
-      service: formData.get("service"),
-      message: formData.get("message"),
-      lang: currentLang
-    })
-  });
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
 
-  const data = await response.json().catch(() => ({}));
+      body: JSON.stringify({
+
+        name: formData.get("name"),
+
+        email: formData.get("email"),
+
+        service: formData.get("service"),
+
+        message: formData.get("message"),
+
+        lang: currentLang
+
+      })
+
+    }
+  );
+
+
+  const data = await response
+    .json()
+    .catch(() => ({}));
+
 
   return {
     status: response.status,
     data
   };
+
 }
 
 
@@ -606,96 +876,165 @@ const contactForm = $("#contactForm");
 
 if (contactForm) {
 
-  contactForm.addEventListener("submit", async (event) => {
+  contactForm.addEventListener(
+    "submit",
+    async (event) => {
 
-    event.preventDefault();
+      event.preventDefault();
 
-    const form = event.currentTarget;
+      const form = event.currentTarget;
 
-    const formData = new FormData(form);
 
-    if (!form.reportValidity()) {
-      return;
-    }
+      // Browser validation.
 
-    /*
-      If backend is disabled or unavailable,
-      open the user's email application.
-    */
-
-    if (apiBase === null || !backendOnline) {
-      fallbackToMailto(formData);
-      return;
-    }
-
-    const t = translations[currentLang];
-
-    const button = form.querySelector("button[type='submit']");
-
-    try {
-
-      if (button) {
-        button.disabled = true;
-      }
-
-      setFormStatus(t.form_sending, "ok");
-
-      const result = await submitToApi(formData);
-
-      // Successful submission.
-      if (result.status === 200 || result.status === 201) {
-
-        setFormStatus(t.form_success, "ok");
-
-        form.reset();
-
+      if (!form.reportValidity()) {
         return;
       }
 
-      // Rate limit.
-      if (result.status === 429) {
 
-        setFormStatus(t.form_rate_limited, "err");
+      const formData =
+        new FormData(form);
 
-        return;
-      }
 
-      // Validation error.
-      if (result.status === 422) {
+      /*
+        If backend is disabled or unavailable,
+        open the user's email application.
+      */
 
-        const detail = result.data.detail;
+      if (
+        apiBase === null ||
+        !backendOnline
+      ) {
 
-        const validationMessage =
-          Array.isArray(detail) &&
-          detail[0] &&
-          detail[0].msg
-            ? detail[0].msg
-            : t.form_error;
-
-        setFormStatus(validationMessage, "err");
-
-        return;
-      }
-
-      throw new Error("API responded with " + result.status);
-
-    } catch (error) {
-
-      console.error("Contact form error:", error);
-
-      setFormStatus(t.form_error, "err");
-
-      window.setTimeout(() => {
         fallbackToMailto(formData);
-      }, 1200);
 
-    } finally {
+        return;
 
-      if (button) {
-        button.disabled = false;
       }
+
+
+      const t = translations[currentLang];
+
+      const button = $(
+        "button[type='submit']",
+        form
+      );
+
+
+      try {
+
+        if (button) {
+          button.disabled = true;
+        }
+
+
+        setFormStatus(
+          t.form_sending,
+          "ok"
+        );
+
+
+        const result =
+          await submitToApi(formData);
+
+
+        // Successful submission.
+
+        if (
+          [200, 201, 202, 204].includes(
+            result.status
+          )
+        ) {
+
+          setFormStatus(
+            t.form_success,
+            "ok"
+          );
+
+          form.reset();
+
+          return;
+
+        }
+
+
+        // Rate limit.
+
+        if (result.status === 429) {
+
+          setFormStatus(
+            t.form_rate_limited,
+            "err"
+          );
+
+          return;
+
+        }
+
+
+        // Validation error.
+
+        if (result.status === 422) {
+
+          const detail =
+            result.data.detail;
+
+
+          const validationMessage =
+            Array.isArray(detail) &&
+            detail[0] &&
+            detail[0].msg
+              ? detail[0].msg
+              : t.form_error;
+
+
+          setFormStatus(
+            validationMessage,
+            "err"
+          );
+
+          return;
+
+        }
+
+
+        throw new Error(
+          "API responded with " + result.status
+        );
+
+
+      } catch (error) {
+
+        console.error(
+          "Contact form error:",
+          error
+        );
+
+
+        setFormStatus(
+          t.form_error,
+          "err"
+        );
+
+
+        window.setTimeout(() => {
+
+          fallbackToMailto(formData);
+
+        }, 1200);
+
+
+      } finally {
+
+        if (button) {
+          button.disabled = false;
+        }
+
+      }
+
     }
-  });
+  );
+
 }
 
 
@@ -703,12 +1042,16 @@ if (contactForm) {
    INITIALIZATION
    ========================================= */
 
-// Render the correct email immediately.
+// Render configured email immediately.
+
 renderEmail();
 
+
 // Set initial form state.
+
 applyFormMode();
 
-// Check backend without allowing it to overwrite email.
-checkBackend();
 
+// Check backend without allowing it to overwrite email.
+
+checkBackend();
