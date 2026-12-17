@@ -2,7 +2,7 @@
 // The email shown on the site is also fetched from the backend (/api/site-config),
 // so once the FastAPI backend runs, you can change it via the admin API too.
 window.PORTFOLIO_CONFIG = {
-  email: "hello@example.com",
+  email: "morteza.karani66@gmail.com",
   whatsapp: "", // Optional: international format without +, e.g. 491234567890
 
   // Backend API base URL:
